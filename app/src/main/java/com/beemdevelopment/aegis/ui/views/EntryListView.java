@@ -499,9 +499,39 @@ public class EntryListView extends Fragment implements EntryAdapter.Listener {
         _adapter.focusEntry(entry, secondsToFocus);
     }
 
+    public boolean activateEntryAtIndex(int index) {
+        int position = _adapter.getEntryPositionAtIndex(index);
+        if (position == NO_POSITION) {
+            return false;
+        }
+
+        _recyclerView.scrollToPosition(position);
+        _recyclerView.post(() -> {
+            RecyclerView.ViewHolder holder = _recyclerView.findViewHolderForAdapterPosition(position);
+            if (holder != null) {
+                holder.itemView.requestFocus();
+                holder.itemView.performClick();
+            }
+        });
+        return true;
+    }
+
+    public void focusFirstEntry() {
+        _recyclerView.post(() -> {
+            if (_recyclerView.hasFocus() || _recyclerView.getChildCount() == 0) {
+                return;
+            }
+            View first = _recyclerView.getChildAt(0);
+            if (first != null && first.isFocusable()) {
+                first.requestFocus();
+            }
+        });
+    }
+
     public void setEntries(Collection<VaultEntry> entries) {
         _adapter.setEntries(new ArrayList<>(entries));
         updateEmptyState();
+        focusFirstEntry();
     }
 
     public void clearEntries() {
