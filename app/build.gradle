@@ -17,9 +17,9 @@ def getGitBranch = { -> return getCmdOutput(["git", "rev-parse", "--abbrev-ref",
 
 // Keep the source namespace unchanged so existing Java/Kotlin package declarations and R references remain valid.
 def namespaceName = "com.beemdevelopment.aegis"
-def applicationId = "com.lge.aegis"
-def fileProviderAuthority = "${applicationId}.fileprovider"
-def fileProviderAuthorityDebug = "${applicationId}.debug.fileprovider"
+def applicationIdName = "com.lge.aegis"
+def fileProviderAuthority = "${applicationIdName}.fileprovider"
+def fileProviderAuthorityDebug = "${applicationIdName}.debug.fileprovider"
 
 android {
     compileSdk 36
@@ -27,7 +27,7 @@ android {
     namespace namespaceName
 
     defaultConfig {
-        applicationId "${applicationId}"
+        applicationId applicationIdName
         minSdkVersion 23
         targetSdkVersion 36
         versionCode 82
