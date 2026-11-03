@@ -446,7 +446,8 @@ public class MainActivity extends AegisActivity implements EntryListView.Listene
 
         // The LG Exalt has a physical numeric keypad. Allow its number keys to
         // activate the corresponding visible-order vault entry without requiring touch.
-        if (_loaded && event.getRepeatCount() == 0 && !hasTextInputFocus()) {
+        if (_loaded && event.getRepeatCount() == 0 && !hasTextInputFocus()
+                && _actionMode == null && (_fabMenuHelper == null || !_fabMenuHelper.isOpen())) {
             int entryIndex = keyCodeToEntryIndex(keyCode);
             if (entryIndex >= 0 && _entryListView.activateEntryAtIndex(entryIndex)) {
                 return true;
