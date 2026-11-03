@@ -75,9 +75,7 @@ jobs:
             ./gradlew --no-daemon connectedCheck
             test_exit=$?
             adb logcat -d > artifacts/logcat.txt
-            if [ -d app/build/reports/androidTests/connected ]; then
-              cp -R app/build/reports/androidTests/connected/. artifacts/report/
-            fi
+            cp -R app/build/reports/androidTests/connected/. artifacts/report/ 2>/dev/null || true
             exit $test_exit
       - name: Upload Android ${{ matrix.api-level }} report and logcat
         if: always()
