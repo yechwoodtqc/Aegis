@@ -228,7 +228,11 @@ public class MainActivity extends AegisActivity implements EntryListView.Listene
         _entryListView.setPauseFocused(_prefs.isPauseFocusedEnabled());
         _entryListView.setTapToReveal(_prefs.isTapToRevealEnabled());
         _entryListView.setTapToRevealTime(_prefs.getTapToRevealTime());
-        _entryListView.setViewMode(_prefs.getCurrentViewMode());
+        // The Exalt LTE has a narrow QVGA display. Prefer the legible, space-efficient
+        // small entry cards on narrow devices instead of the oversized phone layout.
+        ViewMode entryViewMode = getResources().getConfiguration().screenWidthDp <= 320
+                ? ViewMode.SMALL : _prefs.getCurrentViewMode();
+        _entryListView.setViewMode(entryViewMode);
         _entryListView.setSortCategory(_prefs.getCurrentSortCategory(), false);
         _entryListView.setCopyBehavior(_prefs.getCopyBehavior());
         _entryListView.setSearchBehaviorMask(_prefs.getSearchBehaviorMask());
