@@ -84,6 +84,15 @@ public class EntryHolder extends RecyclerView.ViewHolder {
         super(view);
 
         _view = (MaterialCardView) view;
+        _view.setOnFocusChangeListener((focusedView, hasFocus) -> {
+            if (hasFocus) {
+                int width = (int) (3 * view.getResources().getDisplayMetrics().density + 0.5f);
+                _view.setStrokeWidth(width);
+                _view.setStrokeColor(MaterialColors.getColor(_view, com.google.android.material.R.attr.colorPrimary));
+            } else {
+                _view.setStrokeWidth(0);
+            }
+        });
         _profileName = view.findViewById(R.id.profile_account_name);
         _profileCode = view.findViewById(R.id.profile_code);
         _nextProfileCode = view.findViewById(R.id.next_profile_code);
