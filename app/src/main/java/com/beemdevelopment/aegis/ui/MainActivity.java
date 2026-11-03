@@ -443,7 +443,46 @@ public class MainActivity extends AegisActivity implements EntryListView.Listene
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         _isDPadPressed = isDPadKey(keyCode);
+
+        // The LG Exalt has a physical numeric keypad. Allow its number keys to
+        // activate the corresponding visible-order vault entry without requiring touch.
+        if (_loaded && event.getRepeatCount() == 0 && !hasTextInputFocus()) {
+            int entryIndex = keyCodeToEntryIndex(keyCode);
+            if (entryIndex >= 0 && _entryListView.activateEntryAtIndex(entryIndex)) {
+                return true;
+            }
+        }
         return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    public boolean onKeyUp(int keyCode, KeyEvent event) {
+        if (isDPadKey(keyCode)) {
+            _isDPadPressed = false;
+        }
+        return super.onKeyUp(keyCode, event);
+    }
+
+    private boolean hasTextInputFocus() {
+        View focused = getCurrentFocus();
+        return focused instanceof android.widget.EditText
+                || focused instanceof AutoCompleteTextView
+                || (_searchView != null && !_searchView.isIconified() && _searchView.hasFocus());
+    }
+
+    private static int keyCodeToEntryIndex(int keyCode) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_1: return 0;
+            case KeyEvent.KEYCODE_2: return 1;
+            case KeyEvent.KEYCODE_3: return 2;
+            case KeyEvent.KEYCODE_4: return 3;
+            case KeyEvent.KEYCODE_5: return 4;
+            case KeyEvent.KEYCODE_6: return 5;
+            case KeyEvent.KEYCODE_7: return 6;
+            case KeyEvent.KEYCODE_8: return 7;
+            case KeyEvent.KEYCODE_9: return 8;
+            default: return -1;
+        }
     }
 
     private static boolean isDPadKey(int keyCode) {
