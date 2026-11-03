@@ -472,15 +472,24 @@ public class MainActivity extends AegisActivity implements EntryListView.Listene
 
     private static int keyCodeToEntryIndex(int keyCode) {
         switch (keyCode) {
-            case KeyEvent.KEYCODE_1: return 0;
-            case KeyEvent.KEYCODE_2: return 1;
-            case KeyEvent.KEYCODE_3: return 2;
-            case KeyEvent.KEYCODE_4: return 3;
-            case KeyEvent.KEYCODE_5: return 4;
-            case KeyEvent.KEYCODE_6: return 5;
-            case KeyEvent.KEYCODE_7: return 6;
-            case KeyEvent.KEYCODE_8: return 7;
-            case KeyEvent.KEYCODE_9: return 8;
+            case KeyEvent.KEYCODE_1:
+            case KeyEvent.KEYCODE_NUMPAD_1: return 0;
+            case KeyEvent.KEYCODE_2:
+            case KeyEvent.KEYCODE_NUMPAD_2: return 1;
+            case KeyEvent.KEYCODE_3:
+            case KeyEvent.KEYCODE_NUMPAD_3: return 2;
+            case KeyEvent.KEYCODE_4:
+            case KeyEvent.KEYCODE_NUMPAD_4: return 3;
+            case KeyEvent.KEYCODE_5:
+            case KeyEvent.KEYCODE_NUMPAD_5: return 4;
+            case KeyEvent.KEYCODE_6:
+            case KeyEvent.KEYCODE_NUMPAD_6: return 5;
+            case KeyEvent.KEYCODE_7:
+            case KeyEvent.KEYCODE_NUMPAD_7: return 6;
+            case KeyEvent.KEYCODE_8:
+            case KeyEvent.KEYCODE_NUMPAD_8: return 7;
+            case KeyEvent.KEYCODE_9:
+            case KeyEvent.KEYCODE_NUMPAD_9: return 8;
             default: return -1;
         }
     }
