@@ -514,7 +514,10 @@ public class EntryListView extends Fragment implements EntryAdapter.Listener {
             return;
         }
         _recyclerView.post(() -> {
-            if (!_recyclerView.hasFocus()) {
+            View focusedChild = _recyclerView.getFocusedChild();
+            boolean entryAlreadyFocused = focusedChild != null
+                    && _recyclerView.getChildViewHolder(focusedChild) instanceof EntryHolder;
+            if (!entryAlreadyFocused) {
                 focusEntryAtPosition(_adapter.getEntryPositionAtIndex(0), false);
             }
         });
@@ -522,7 +525,9 @@ public class EntryListView extends Fragment implements EntryAdapter.Listener {
 
     private void focusEntryAtPosition(int position, boolean activate) {
         final boolean[] completed = {false};
-        final RecyclerView.OnScrollListener[] listener = new RecyclerView.OnScrollListener[1];
+        final RecyclerView.OnScrollListener[] scrollListener = new RecyclerView.OnScrollListener[1];
+        final RecyclerView.OnChildAttachStateChangeListener[] attachListener =
+                new RecyclerView.OnChildAttachStateChangeListener[1];
         Runnable tryFocus = () -> {
             if (completed[0]) {
                 return;
@@ -530,14 +535,15 @@ public class EntryListView extends Fragment implements EntryAdapter.Listener {
             RecyclerView.ViewHolder holder = _recyclerView.findViewHolderForAdapterPosition(position);
             if (holder != null) {
                 completed[0] = true;
-                _recyclerView.removeOnScrollListener(listener[0]);
+                _recyclerView.removeOnScrollListener(scrollListener[0]);
+                _recyclerView.removeOnChildAttachStateChangeListener(attachListener[0]);
                 holder.itemView.requestFocus();
                 if (activate) {
                     holder.itemView.performClick();
                 }
             }
         };
-        listener[0] = new RecyclerView.OnScrollListener() {
+        scrollListener[0] = new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 tryFocus.run();
@@ -550,7 +556,20 @@ public class EntryListView extends Fragment implements EntryAdapter.Listener {
                 }
             }
         };
-        _recyclerView.addOnScrollListener(listener[0]);
+        attachListener[0] = new RecyclerView.OnChildAttachStateChangeListener() {
+            @Override
+            public void onChildViewAttachedToWindow(@NonNull View view) {
+                if (_recyclerView.getChildAdapterPosition(view) == position) {
+                    tryFocus.run();
+                }
+            }
+
+            @Override
+            public void onChildViewDetachedFromWindow(@NonNull View view) {
+            }
+        };
+        _recyclerView.addOnScrollListener(scrollListener[0]);
+        _recyclerView.addOnChildAttachStateChangeListener(attachListener[0]);
         _recyclerView.scrollToPosition(position);
         _recyclerView.post(tryFocus);
     }
