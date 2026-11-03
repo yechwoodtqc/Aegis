@@ -12,7 +12,7 @@ import java.lang.reflect.Method;
 import static org.junit.Assert.assertEquals;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 23)
+@Config(sdk = 23, application = android.app.Application.class)
 public class MainActivityKeypadTest {
     @Test
     public void phoneKeypadNumbersMapToVisibleEntryIndexes() throws Exception {
