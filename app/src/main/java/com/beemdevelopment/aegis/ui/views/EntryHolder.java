@@ -88,7 +88,7 @@ public class EntryHolder extends RecyclerView.ViewHolder {
             if (hasFocus) {
                 int width = (int) (3 * view.getResources().getDisplayMetrics().density + 0.5f);
                 _view.setStrokeWidth(width);
-                _view.setStrokeColor(MaterialColors.getColor(_view, com.google.android.material.R.attr.colorPrimary));
+                _view.setStrokeColor(MaterialColors.getColor(_view, R.attr.colorPrimaryAlternative));
             } else {
                 _view.setStrokeWidth(0);
             }
