@@ -165,6 +165,17 @@ public class EntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         return _entryList.getShownEntries().get(_entryList.translateEntryPosToIndex(position));
     }
 
+    public int getShownEntryCount() {
+        return _entryList.getShownEntries().size();
+    }
+
+    public int getEntryPositionAtIndex(int index) {
+        if (index < 0 || index >= _entryList.getShownEntries().size()) {
+            return NO_POSITION;
+        }
+        return _entryList.translateEntryIndexToPos(index);
+    }
+
     public int getEntryPosition(VaultEntry entry) {
         return _entryList.translateEntryIndexToPos(_entryList.getShownEntries().indexOf(entry));
     }
