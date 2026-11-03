@@ -1,5 +1,5 @@
 name: build
-on: [pull_request, push]
+on: [pull_request, push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,6 +21,10 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [23, 31]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,7 +41,7 @@ jobs:
       - name: Tests
         uses: reactivecircus/android-emulator-runner@62dbb605bba737720e10b196cb4220d374026a6d
         with:
-          api-level: 31
+          api-level: ${{ matrix.api-level }}
           arch: x86_64
           profile: pixel_3a
           heap-size: 512M
@@ -51,13 +55,13 @@ jobs:
             adb logcat -G 16M && adb logcat -g
             ./gradlew connectedCheck || touch tests_failing
             adb logcat -d > artifacts/logcat.txt
-            cp -r app/build/reports/androidTests/connected/* artifacts/report/
+            cp -r app/build/reports/androidTests/connected/* artifacts/report/ || true
             if adb shell '[ -e /sdcard/Pictures/screenshots ]'; then adb pull /sdcard/Pictures/screenshots artifacts/; fi
             test ! -f tests_failing
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: instrumented-test-report
+          name: instrumented-test-report-api-${{ matrix.api-level }}
           path: |
             artifacts/*
           if-no-files-found: ignore
