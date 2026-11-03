@@ -10,6 +10,9 @@ import android.widget.ImageView;
 
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.color.MaterialColors;
+import com.beemdevelopment.aegis.R;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +41,18 @@ public class FabMenuHelper {
         _actions = new ArrayList<>(actions.keySet());
 
         for (View action : _actions) {
+            action.setFocusable(true);
+            action.setFocusableInTouchMode(false);
+            action.setClickable(true);
+            action.setOnFocusChangeListener((view, hasFocus) -> {
+                if (view instanceof MaterialCardView) {
+                    MaterialCardView card = (MaterialCardView) view;
+                    card.setStrokeWidth(hasFocus ? dp(view, 3) : 0);
+                    if (hasFocus) {
+                        card.setStrokeColor(MaterialColors.getColor(view, R.attr.colorPrimaryAlternative));
+                    }
+                }
+            });
             action.setVisibility(View.GONE);
             action.setAlpha(0f);
             action.setScaleX(0f);
@@ -96,6 +111,12 @@ public class FabMenuHelper {
 
         animateFabIconForward(_mainFab);
 
+        // Put initial focus on the action users most commonly need: adding a code manually.
+        if (!_actions.isEmpty()) {
+            View addCodeAction = _actions.get(_actions.size() - 1);
+            addCodeAction.post(addCodeAction::requestFocus);
+        }
+
         if (_stateListener != null) {
             _stateListener.accept(true);
         }
@@ -127,6 +148,8 @@ public class FabMenuHelper {
                 _menuItemsContainer.setVisibility(View.GONE);
             }
         }, ANIMATION_DURATION);
+
+        _mainFab.post(_mainFab::requestFocus);
 
         if (_stateListener != null) {
             _stateListener.accept(false);
@@ -185,6 +208,10 @@ public class FabMenuHelper {
             .setStartDelay(delay)
             .withEndAction(() -> action.setVisibility(View.GONE))
             .start();
+    }
+
+    private static int dp(View view, int value) {
+        return Math.round(value * view.getResources().getDisplayMetrics().density);
     }
 
     public boolean isOpen() {
