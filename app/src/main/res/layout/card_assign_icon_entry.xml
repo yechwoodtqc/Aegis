@@ -17,9 +17,9 @@
         android:id="@+id/rlCardEntry"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
-        android:paddingStart="14dp">
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:paddingStart="8dp">
 
         <!-- Title -->
         <TextView
@@ -30,7 +30,7 @@
             android:ellipsize="end"
             android:text="Issuer"
             android:textStyle="bold"
-            android:textSize="18sp"/>
+            android:textSize="16sp"/>
         <TextView
             android:id="@+id/tvAccountName"
             android:layout_width="match_parent"
@@ -38,7 +38,7 @@
             android:maxLines="1"
             android:ellipsize="end"
             android:text="AccountName"
-            android:textSize="14sp"
+            android:textSize="12sp"
             android:layout_marginBottom="8dp"/>
 
         <!-- Row with 3 columns -->
@@ -49,18 +49,18 @@
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/ivOldImage"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:layout_gravity="center_vertical"
                 app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Aegis.ImageView.Circle" />
 
             <ImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:alpha="0.7"
                 android:src="@drawable/baseline_arrow_right_24"
                 android:layout_marginStart="5dp"
-                android:layout_marginEnd="15dp"
+                android:layout_marginEnd="6dp"
                 android:layout_gravity="center_vertical"/>
 
             <com.google.android.material.imageview.ShapeableImageView
@@ -82,10 +82,10 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:src="@drawable/ic_outline_reset_image_24"
-                android:paddingStart="15dp"
-                android:paddingEnd="15dp"
-                android:paddingTop="12.5dp"
-                android:paddingBottom="12.5dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
                 android:foreground="?android:attr/selectableItemBackground"
                 android:layout_gravity="center_vertical"/>
 
