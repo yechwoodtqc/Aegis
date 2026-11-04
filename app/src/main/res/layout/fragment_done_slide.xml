@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="32dp">
+    android:padding="12dp">
 
     <TextView
         android:id="@+id/titleText"
@@ -12,16 +12,16 @@
         android:layout_height="wrap_content"
         android:text="@string/setup_completed"
         android:textAlignment="center"
-        android:textSize="24sp"
-        android:layout_marginTop="30dp"
+        android:textSize="20sp"
+        android:layout_marginTop="10dp"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageView
-        android:layout_width="210dp"
-        android:layout_height="210dp"
-        android:layout_marginTop="60dp"
+        android:layout_width="104dp"
+        android:layout_height="104dp"
+        android:layout_marginTop="16dp"
         android:adjustViewBounds="true"
         android:src="@drawable/app_icon"
         app:layout_constraintStart_toStartOf="parent"
@@ -33,7 +33,7 @@
         android:layout_height="wrap_content"
         android:text="@string/setup_completed_description"
         android:textAlignment="center"
-        android:textSize="16sp"
+        android:textSize="14sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toBottomOf="parent" />
 
