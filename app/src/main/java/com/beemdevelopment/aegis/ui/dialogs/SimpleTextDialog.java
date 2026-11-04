@@ -15,6 +15,7 @@ import androidx.annotation.StringRes;
 import androidx.fragment.app.DialogFragment;
 
 import com.beemdevelopment.aegis.R;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.common.io.CharStreams;
@@ -61,6 +62,15 @@ public abstract class SimpleTextDialog extends DialogFragment {
                 .setView(scrollView)
                 .setPositiveButton(android.R.string.ok, null)
                 .create();
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (getDialog() != null && getDialog().getWindow() != null) {
+            android.view.View decor = getDialog().getWindow().getDecorView();
+            decor.post(() -> FocusHelper.applyToTree(decor));
+        }
     }
 
     protected String getBackgroundColor() {
