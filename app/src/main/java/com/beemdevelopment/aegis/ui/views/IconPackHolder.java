@@ -7,6 +7,7 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.beemdevelopment.aegis.R;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.icons.IconPack;
 
 public class IconPackHolder extends RecyclerView.ViewHolder {
@@ -16,6 +17,7 @@ public class IconPackHolder extends RecyclerView.ViewHolder {
 
     public IconPackHolder(final View view) {
         super(view);
+        FocusHelper.applyToTree(view);
         _iconPackName = view.findViewById(R.id.text_icon_pack_name);
         _iconPackInfo = view.findViewById(R.id.text_icon_pack_info);
         _buttonDelete = view.findViewById(R.id.button_delete);
