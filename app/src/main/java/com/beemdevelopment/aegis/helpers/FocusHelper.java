@@ -1,0 +1,75 @@
+package com.beemdevelopment.aegis.helpers;
+
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+
+import com.google.android.material.color.MaterialColors;
+
+/**
+ * Makes every visible action reachable with a hardware D-pad and gives it a
+ * consistent, high-contrast focus indicator.
+ */
+public final class FocusHelper {
+    private static final int[] FOCUSED_STATE = new int[]{android.R.attr.state_focused};
+
+    private FocusHelper() { }
+
+    public static void applyToTree(View root) {
+        if (root == null) {
+            return;
+        }
+        applyToView(root);
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                applyToTree(group.getChildAt(i));
+            }
+        }
+    }
+
+    private static void applyToView(View view) {
+        if (view.getVisibility() != View.VISIBLE || view instanceof EditText) {
+            return;
+        }
+
+        if (view.isClickable()) {
+            view.setFocusable(true);
+            view.setFocusableInTouchMode(false);
+        }
+
+        if (!view.isFocusable() || view.getForeground() != null) {
+            return;
+        }
+
+        Context context = view.getContext();
+        int color = MaterialColors.getColor(
+                view, com.google.android.material.R.attr.colorPrimary, Color.WHITE);
+        float density = context.getResources().getDisplayMetrics().density;
+        int stroke = Math.max(2, (int) (2.5f * density + 0.5f));
+        int inset = Math.max(1, (int) (2 * density + 0.5f));
+
+        GradientDrawable outline = new GradientDrawable();
+        outline.setColor(Color.TRANSPARENT);
+        outline.setCornerRadius(4 * density);
+        outline.setStroke(stroke, color);
+
+        GradientDrawable empty = new GradientDrawable();
+        empty.setColor(Color.TRANSPARENT);
+
+        StateListDrawable foreground = new StateListDrawable();
+        foreground.addState(FOCUSED_STATE, inset(outline, inset));
+        foreground.addState(new int[0], inset(empty, inset));
+        view.setForeground(foreground);
+    }
+
+    private static Drawable inset(Drawable drawable, int amount) {
+        return new android.graphics.drawable.InsetDrawable(
+                drawable, amount, amount, amount, amount);
+    }
+}
