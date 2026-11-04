@@ -44,7 +44,7 @@ public final class FocusHelper {
             view.setFocusableInTouchMode(false);
         }
 
-        if (!view.isFocusable()) {
+        if (!view.isFocusable() || Boolean.TRUE.equals(view.getTag(com.beemdevelopment.aegis.R.id.aegis_focus_overlay_applied))) {
             return;
         }
 
@@ -73,6 +73,7 @@ public final class FocusHelper {
         } else {
             view.setForeground(focusOverlay);
         }
+        view.setTag(com.beemdevelopment.aegis.R.id.aegis_focus_overlay_applied, Boolean.TRUE);
     }
 
     private static Drawable inset(Drawable drawable, int amount) {
