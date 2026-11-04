@@ -40,6 +40,7 @@ import com.beemdevelopment.aegis.helpers.AnimationsHelper;
 import com.beemdevelopment.aegis.helpers.BitmapHelper;
 import com.beemdevelopment.aegis.helpers.DropdownHelper;
 import com.beemdevelopment.aegis.helpers.EditTextHelper;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.helpers.SafHelper;
 import com.beemdevelopment.aegis.helpers.SimpleAnimationEndListener;
 import com.beemdevelopment.aegis.helpers.SimpleTextWatcher;
@@ -914,7 +915,7 @@ public class EditEntryActivity extends AegisActivity {
                     newEntry.getName()
             );
 
-            new MaterialAlertDialogBuilder(this)
+            AlertDialog overwriteDialog = new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.dialog_duplicate_entry_overwrite_dialog_title)
                     .setMessage(message)
                     .setPositiveButton(R.string.action_delete, (d, which) -> {
@@ -926,7 +927,12 @@ public class EditEntryActivity extends AegisActivity {
                         addAndFinish(newEntry);
                     })
                     .setNegativeButton(android.R.string.no, null)
-                    .show();
+                    .create();
+            overwriteDialog.setOnShowListener(d -> {
+                View decor = overwriteDialog.getWindow().getDecorView();
+                decor.post(() -> FocusHelper.applyToTree(decor));
+            });
+            overwriteDialog.show();
         });
 
         String finalNewName = newName;
