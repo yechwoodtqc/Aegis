@@ -22,6 +22,7 @@ import com.beemdevelopment.aegis.R;
 import com.beemdevelopment.aegis.ThemeMap;
 import com.beemdevelopment.aegis.database.AuditLogRepository;
 import com.beemdevelopment.aegis.helpers.ThemeHelper;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.icons.IconPackManager;
 import com.beemdevelopment.aegis.vault.VaultManager;
 import com.beemdevelopment.aegis.vault.VaultRepositoryException;
@@ -89,6 +90,10 @@ public abstract class AegisActivity extends AppCompatActivity implements VaultMa
     protected void onResume() {
         super.onResume();
         _vaultManager.setBlockAutoLock(false);
+        View content = findViewById(android.R.id.content);
+        if (content != null) {
+            content.post(() -> FocusHelper.applyToTree(content));
+        }
     }
 
     @SuppressLint("SoonBlockedPrivateApi")
