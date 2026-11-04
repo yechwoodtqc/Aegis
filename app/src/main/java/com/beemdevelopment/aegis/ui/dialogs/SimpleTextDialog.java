@@ -32,7 +32,7 @@ import java.nio.charset.StandardCharsets;
 public abstract class SimpleTextDialog extends DialogFragment {
     private final @StringRes int _title;
 
-    protected SimpleWebViewDialog(@StringRes int title) {
+    protected SimpleTextDialog(@StringRes int title) {
         _title = title;
     }
 
