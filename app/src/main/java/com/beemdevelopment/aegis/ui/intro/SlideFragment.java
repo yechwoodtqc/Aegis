@@ -7,6 +7,8 @@ import androidx.annotation.CallSuper;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
+import com.beemdevelopment.aegis.helpers.FocusHelper;
+
 import java.lang.ref.WeakReference;
 
 public abstract class SlideFragment extends Fragment implements IntroActivityInterface {
@@ -29,6 +31,9 @@ public abstract class SlideFragment extends Fragment implements IntroActivityInt
     public void onResume() {
         super.onResume();
         getParent().setCurrentSlide(this);
+        if (getView() != null) {
+            getView().post(() -> FocusHelper.applyToTree(getView()));
+        }
     }
 
     /**
