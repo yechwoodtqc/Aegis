@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 import android.view.ViewGroup;
@@ -43,7 +44,7 @@ public final class FocusHelper {
             view.setFocusableInTouchMode(false);
         }
 
-        if (!view.isFocusable() || view.getForeground() != null) {
+        if (!view.isFocusable()) {
             return;
         }
 
@@ -62,10 +63,16 @@ public final class FocusHelper {
         GradientDrawable empty = new GradientDrawable();
         empty.setColor(Color.TRANSPARENT);
 
-        StateListDrawable foreground = new StateListDrawable();
-        foreground.addState(FOCUSED_STATE, inset(outline, inset));
-        foreground.addState(new int[0], inset(empty, inset));
-        view.setForeground(foreground);
+        StateListDrawable focusOverlay = new StateListDrawable();
+        focusOverlay.addState(FOCUSED_STATE, inset(outline, inset));
+        focusOverlay.addState(new int[0], inset(empty, inset));
+
+        Drawable existingForeground = view.getForeground();
+        if (existingForeground != null) {
+            view.setForeground(new LayerDrawable(new Drawable[]{existingForeground, focusOverlay}));
+        } else {
+            view.setForeground(focusOverlay);
+        }
     }
 
     private static Drawable inset(Drawable drawable, int amount) {
