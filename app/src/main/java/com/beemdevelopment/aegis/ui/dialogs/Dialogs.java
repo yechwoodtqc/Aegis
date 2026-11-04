@@ -33,6 +33,7 @@ import com.beemdevelopment.aegis.BackupsVersioningStrategy;
 import com.beemdevelopment.aegis.Preferences;
 import com.beemdevelopment.aegis.R;
 import com.beemdevelopment.aegis.helpers.EditTextHelper;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.helpers.PasswordStrengthHelper;
 import com.beemdevelopment.aegis.helpers.SimpleTextWatcher;
 import com.beemdevelopment.aegis.importers.DatabaseImporter;
@@ -66,6 +67,10 @@ public class Dialogs {
     public static void showSecureDialog(Dialog dialog) {
         secureDialog(dialog);
         dialog.show();
+        if (dialog.getWindow() != null) {
+            View decor = dialog.getWindow().getDecorView();
+            decor.post(() -> FocusHelper.applyToTree(decor));
+        }
     }
 
     public static void showDeleteEntriesDialog(Context context, List<VaultEntry> services, DialogInterface.OnClickListener onDelete) {
