@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.beemdevelopment.aegis.EventType;
 import com.beemdevelopment.aegis.R;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.database.AuditLogEntry;
 import com.beemdevelopment.aegis.ui.models.AuditLogEntryModel;
 import com.beemdevelopment.aegis.vault.VaultEntry;
@@ -37,6 +38,7 @@ public class AuditLogHolder extends RecyclerView.ViewHolder {
 
     public AuditLogHolder(final View view) {
         super(view);
+        FocusHelper.applyToTree(view);
 
         _cardView = (CardView)view;
         _auditLogEntryIcon = view.findViewById(R.id.iv_icon_view);
