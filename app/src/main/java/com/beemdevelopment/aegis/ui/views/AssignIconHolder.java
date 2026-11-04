@@ -7,6 +7,7 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.beemdevelopment.aegis.R;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.ui.glide.GlideHelper;
 import com.beemdevelopment.aegis.ui.models.AssignIconEntry;
 import com.bumptech.glide.Glide;
@@ -23,6 +24,7 @@ public class AssignIconHolder extends RecyclerView.ViewHolder implements AssignI
 
     public AssignIconHolder(final View view) {
         super(view);
+        FocusHelper.applyToTree(view);
 
         _view = view.findViewById(R.id.rlCardEntry);
 
