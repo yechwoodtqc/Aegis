@@ -4,7 +4,7 @@ import android.content.Context;
 
 import com.beemdevelopment.aegis.R;
 
-public class LicenseDialog extends SimpleWebViewDialog {
+public class LicenseDialog extends SimpleTextDialog {
     public LicenseDialog() {
         super(R.string.license);
     }
