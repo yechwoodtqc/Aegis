@@ -335,7 +335,6 @@
     <string name="about_support">सहायता</string>
     <string name="support_rate">रेट करें</string>
     <string name="support_rate_description">गूगल प्ले स्टोर में एक समीक्षा छोड़कर हमारा समर्थन करें</string>
-    <string name="webview_error">यह उपकरण वेब दृश्य का समर्थन नहीं करता है, जो चैंज और लाइसेंस देखने के लिए आवश्यक है। इसमें एक सिस्टम घटक गायब है।</string>
     <string name="email">ईमेल</string>
     <string name="time_sync_warning_title">स्वचालित समय सिंक</string>
     <string name="time_sync_warning_message">Aegis सही कोड उत्पन्न करने के लिए सिस्टम समय पर निर्भर करता है। केवल कुछ सेकंड के विचलन से गलत कोड हो सकते हैं। ऐसा लगता है कि आपका डिवाइस समय को स्वचालित रूप से सिंक्रनाइज़ करने के लिए कॉन्फ़िगर नहीं किया गया है। क्या आप अब ऐसा करना चाहेंगे?</string>
