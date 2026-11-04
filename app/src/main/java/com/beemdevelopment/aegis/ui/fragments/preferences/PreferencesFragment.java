@@ -20,6 +20,7 @@ import com.beemdevelopment.aegis.Preferences;
 import com.beemdevelopment.aegis.R;
 import com.beemdevelopment.aegis.database.AuditLogRepository;
 import com.beemdevelopment.aegis.helpers.AnimationsHelper;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.ui.dialogs.Dialogs;
 import com.beemdevelopment.aegis.vault.VaultManager;
 import com.beemdevelopment.aegis.vault.VaultRepositoryException;
@@ -49,6 +50,7 @@ public abstract class PreferencesFragment extends PreferenceFragmentCompat {
     @CallSuper
     public void onResume() {
         super.onResume();
+        getListView().post(() -> FocusHelper.applyToTree(getListView()));
 
         Intent intent = requireActivity().getIntent();
         String preference = intent.getStringExtra("pref");
