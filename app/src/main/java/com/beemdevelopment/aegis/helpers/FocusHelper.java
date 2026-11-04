@@ -50,7 +50,7 @@ public final class FocusHelper {
 
         Context context = view.getContext();
         int color = MaterialColors.getColor(
-                view, com.google.android.material.R.attr.colorPrimary, Color.WHITE);
+                view, com.beemdevelopment.aegis.R.attr.colorPrimaryAlternative, Color.WHITE);
         float density = context.getResources().getDisplayMetrics().density;
         int stroke = Math.max(2, (int) (2.5f * density + 0.5f));
         int inset = Math.max(1, (int) (2 * density + 0.5f));
