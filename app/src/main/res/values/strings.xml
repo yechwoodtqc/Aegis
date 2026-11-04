@@ -623,4 +623,6 @@
         <item quantity="one">%d item selected</item>
         <item quantity="other">%d items selected</item>
     </plurals>
+    <!-- Retained for legacy translations; the native text dialogs no longer use WebView. -->
+    <string name="webview_error" translatable="false">This feature is unavailable.</string>
 </resources>
