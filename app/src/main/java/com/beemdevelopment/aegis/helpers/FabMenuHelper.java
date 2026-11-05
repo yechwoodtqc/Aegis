@@ -23,7 +23,7 @@ public class FabMenuHelper {
     private final static long ANIMATION_DURATION = 300L;
     private final static long ANIMATION_ACTION_DELAY = 50L;
     private final View _scrim;
-    private final View _menuItemsContainer;
+    private final ViewGroup _menuItemsContainer;
     private final FloatingActionButton _mainFab;
     private final List<View> _actions;
     private Consumer<Boolean> _stateListener;
