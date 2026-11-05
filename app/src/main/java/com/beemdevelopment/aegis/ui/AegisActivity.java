@@ -172,6 +172,10 @@ public abstract class AegisActivity extends AppCompatActivity implements VaultMa
     public void onSupportActionModeStarted(@NonNull ActionMode mode) {
         super.onSupportActionModeStarted(mode);
         _statusGuardHack.apply(View.VISIBLE);
+        // Action-mode toolbar buttons (shown after long-pressing a code) are
+        // ordinary clickable views; make them part of the hardware focus tree.
+        View decor = getWindow().getDecorView();
+        decor.post(() -> FocusHelper.applyToTree(decor));
     }
 
     @Override
