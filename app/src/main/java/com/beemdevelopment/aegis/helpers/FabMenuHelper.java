@@ -40,6 +40,20 @@ public class FabMenuHelper {
         _mainFab = fab;
         _actions = new ArrayList<>(actions.keySet());
 
+        // The menu is a vertical stack. Define the D-pad route explicitly so
+        // focus cannot escape to the vault list behind the popup.
+        _menuItemsContainer.setFocusable(false);
+        _menuItemsContainer.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        for (int i = 0; i < _actions.size(); i++) {
+            View action = _actions.get(i);
+            if (i > 0) {
+                action.setNextFocusUpId(_actions.get(i - 1).getId());
+            }
+            if (i < _actions.size() - 1) {
+                action.setNextFocusDownId(_actions.get(i + 1).getId());
+            }
+        }
+
         for (View action : _actions) {
             action.setFocusable(true);
             action.setFocusableInTouchMode(false);
@@ -114,7 +128,11 @@ public class FabMenuHelper {
         // Put initial focus on the action users most commonly need: adding a code manually.
         if (!_actions.isEmpty()) {
             View addCodeAction = _actions.get(_actions.size() - 1);
-            addCodeAction.post(addCodeAction::requestFocus);
+            addCodeAction.post(() -> {
+                if (_isOpen && addCodeAction.getVisibility() == View.VISIBLE) {
+                    addCodeAction.requestFocus();
+                }
+            });
         }
 
         if (_stateListener != null) {
