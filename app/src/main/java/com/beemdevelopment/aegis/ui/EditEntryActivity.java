@@ -257,6 +257,10 @@ public class EditEntryActivity extends AegisActivity {
         }
 
         _textName.setText(_origEntry.getName());
+        if (_isNew && _isManual) {
+            // Start manual entry in the first field, not on the scroll container.
+            _textName.post(_textName::requestFocus);
+        }
         _textIssuer.setText(_origEntry.getIssuer());
         _textNote.setText(_origEntry.getNote());
 
