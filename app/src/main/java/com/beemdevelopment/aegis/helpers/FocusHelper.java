@@ -35,11 +35,17 @@ public final class FocusHelper {
     }
 
     private static void applyToView(View view) {
-        if (view.getVisibility() != View.VISIBLE || view instanceof EditText) {
+        if (view.getVisibility() != View.VISIBLE) {
             return;
         }
 
-        if (view.isClickable()) {
+        // Text fields must be reachable with a physical D-pad as well. Keeping
+        // them out of touch mode prevents the scroll container from retaining
+        // focus instead of the first editable field on compact keypad devices.
+        if (view instanceof EditText) {
+            view.setFocusable(true);
+            view.setFocusableInTouchMode(false);
+        } else if (view.isClickable()) {
             view.setFocusable(true);
             view.setFocusableInTouchMode(false);
         }
