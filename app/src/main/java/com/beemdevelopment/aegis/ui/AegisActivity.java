@@ -175,7 +175,10 @@ public abstract class AegisActivity extends AppCompatActivity implements VaultMa
         // Action-mode toolbar buttons (shown after long-pressing a code) are
         // ordinary clickable views; make them part of the hardware focus tree.
         View decor = getWindow().getDecorView();
-        decor.post(() -> FocusHelper.applyToTree(decor));
+        // ActionMode's contextual toolbar can finish attaching its menu
+        // children after onSupportActionModeStarted. Apply after both layout
+        // passes so every overflow/action item becomes D-pad reachable.
+        decor.post(() -> decor.post(() -> FocusHelper.applyToTree(decor)));
     }
 
     @Override
