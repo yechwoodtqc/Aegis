@@ -250,6 +250,17 @@ public class EditEntryActivity extends AegisActivity {
         _advancedSettingsHeader.setOnClickListener(v -> openAdvancedSettings());
         _advancedSettingsLayout = findViewById(R.id.layout_advanced);
 
+        if (_isNew && _isManual) {
+            // Type, algorithm, period and digits are essential for manual
+            // setup, so show them immediately instead of hiding them behind
+            // an extra accordion step on the small Exalt display.
+            _advancedSettingsHeader.setVisibility(View.GONE);
+            _advancedSettingsLayout.setVisibility(View.VISIBLE);
+            _advancedSettingsLayout.setAlpha(1f);
+        }
+
+        configureCompactManualEntry();
+
         // fill the fields with values if possible
         GlideHelper.loadEntryIcon(Glide.with(this), _origEntry, _iconView);
         if (_origEntry.hasIcon()) {
@@ -259,7 +270,11 @@ public class EditEntryActivity extends AegisActivity {
         _textName.setText(_origEntry.getName());
         if (_isNew && _isManual) {
             // Start manual entry in the first field, not on the scroll container.
-            _textName.post(_textName::requestFocus);
+            _textName.post(() -> {
+                _textName.requestFocus();
+                _textName.requestRectangleOnScreen(new android.graphics.Rect(0, 0,
+                        _textName.getWidth(), _textName.getHeight()));
+            });
         }
         _textIssuer.setText(_origEntry.getIssuer());
         _textNote.setText(_origEntry.getNote());
@@ -485,6 +500,65 @@ public class EditEntryActivity extends AegisActivity {
         boolean visible = otpType.equals(YandexInfo.ID) || otpType.equals(MotpInfo.ID);
         _textPinLayout.setVisibility(visible ? View.VISIBLE : View.GONE);
         _textPin.setHint(otpType.equals(MotpInfo.ID) ? R.string.motp_pin : R.string.yandex_pin);
+    }
+
+    private void configureCompactManualEntry() {
+        if (!_isNew || !_isManual) {
+            return;
+        }
+
+        float density = getResources().getDisplayMetrics().density;
+        int widthDp = Math.round(getResources().getDisplayMetrics().widthPixels / density);
+        if (widthDp > 320) {
+            return;
+        }
+
+        LinearLayout typeFields = findViewById(R.id.layout_type_algo_fields);
+        LinearLayout periodDigits = findViewById(R.id.layout_period_digits);
+        if (typeFields != null) {
+            typeFields.setOrientation(LinearLayout.VERTICAL);
+            for (int i = 0; i < typeFields.getChildCount(); i++) {
+                View child = typeFields.getChildAt(i);
+                LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) child.getLayoutParams();
+                params.width = ViewGroup.LayoutParams.MATCH_PARENT;
+                params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                params.weight = 0;
+                params.setMargins(0, 0, 0, 0);
+                child.setLayoutParams(params);
+            }
+        }
+        if (periodDigits != null) {
+            periodDigits.setOrientation(LinearLayout.VERTICAL);
+            periodDigits.setPadding(0, 0, 0, 0);
+            for (int i = 0; i < periodDigits.getChildCount(); i++) {
+                View child = periodDigits.getChildAt(i);
+                LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) child.getLayoutParams();
+                params.width = ViewGroup.LayoutParams.MATCH_PARENT;
+                params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                params.weight = 0;
+                params.setMargins(0, 0, 0, 0);
+                child.setLayoutParams(params);
+            }
+        }
+
+        // Keep Down/Up navigation in the visual form order, independent of
+        // the default geometric focus search on a 240px-wide screen.
+        _textName.setNextFocusDownId(R.id.text_issuer);
+        _textIssuer.setNextFocusUpId(R.id.text_name);
+        _textIssuer.setNextFocusDownId(R.id.text_group);
+        _textGroup.setNextFocusUpId(R.id.text_issuer);
+        _textGroup.setNextFocusDownId(R.id.text_note);
+        _textNote.setNextFocusUpId(R.id.text_group);
+        _textNote.setNextFocusDownId(R.id.text_secret);
+        _textSecret.setNextFocusUpId(R.id.text_note);
+        _textSecret.setNextFocusDownId(R.id.dropdown_type);
+        _dropdownType.setNextFocusUpId(R.id.text_secret);
+        _dropdownType.setNextFocusDownId(R.id.dropdown_algo);
+        _dropdownAlgo.setNextFocusUpId(R.id.dropdown_type);
+        _dropdownAlgo.setNextFocusDownId(R.id.text_period_counter);
+        _textPeriodCounter.setNextFocusUpId(R.id.dropdown_algo);
+        _textPeriodCounter.setNextFocusDownId(R.id.text_digits);
+        _textDigits.setNextFocusUpId(R.id.text_period_counter);
     }
 
     private void openAdvancedSettings() {
