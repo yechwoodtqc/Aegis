@@ -17,6 +17,7 @@ import androidx.appcompat.widget.PopupMenu;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.beemdevelopment.aegis.R;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.icons.IconPack;
 import com.beemdevelopment.aegis.ui.glide.GlideHelper;
 import com.beemdevelopment.aegis.ui.views.IconAdapter;
@@ -125,6 +126,7 @@ public class IconPickerDialog {
         recyclerView.setAdapter(adapter);
         recyclerView.addOnScrollListener(preloader);
         adapter.loadIcons(iconPacks.get(0), showAddCustom);
+        view.post(() -> FocusHelper.applyToTree(view));
         textIconPack.setText(iconPacks.get(0).getName());
 
         view.findViewById(R.id.btn_icon_pack).setOnClickListener(v -> {

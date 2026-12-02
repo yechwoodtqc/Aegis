@@ -8,6 +8,7 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.beemdevelopment.aegis.R;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.icons.IconPack;
 import com.beemdevelopment.aegis.icons.IconType;
 import com.beemdevelopment.aegis.ui.glide.GlideHelper;
@@ -26,6 +27,7 @@ public class IconHolder extends RecyclerView.ViewHolder {
 
     public IconHolder(final View view) {
         super(view);
+        FocusHelper.applyToTree(view);
         _imageView = view.findViewById(R.id.icon);
         _textView = view.findViewById(R.id.icon_name);
     }

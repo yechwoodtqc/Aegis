@@ -6,6 +6,7 @@ import android.widget.CheckBox;
 import android.widget.TextView;
 
 import com.beemdevelopment.aegis.R;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.ui.models.ImportEntry;
 
 import androidx.recyclerview.widget.RecyclerView;
@@ -19,6 +20,7 @@ public class ImportEntryHolder extends RecyclerView.ViewHolder implements Import
 
     public ImportEntryHolder(final View view) {
         super(view);
+        FocusHelper.applyToTree(view);
 
         _issuer = view.findViewById(R.id.profile_issuer);
         _accountName = view.findViewById(R.id.profile_account_name);

@@ -7,12 +7,14 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.beemdevelopment.aegis.R;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.ui.models.ErrorCardInfo;
 import com.google.android.material.card.MaterialCardView;
 
 public class ErrorCardHolder extends RecyclerView.ViewHolder {
     public ErrorCardHolder(@NonNull View itemView, ErrorCardInfo info) {
         super(itemView);
+        FocusHelper.applyToTree(itemView);
 
         TextView errorTextView = itemView.findViewById(R.id.text_error_bar);
         errorTextView.setText(info.getMessage());

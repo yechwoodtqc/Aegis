@@ -4,7 +4,7 @@ import android.content.Context;
 
 import com.beemdevelopment.aegis.R;
 
-public class ChangelogDialog extends SimpleWebViewDialog {
+public class ChangelogDialog extends SimpleTextDialog {
     public ChangelogDialog() {
         super(R.string.changelog);
     }

@@ -5,6 +5,7 @@ import android.os.Bundle;
 import com.beemdevelopment.aegis.Preferences;
 import com.beemdevelopment.aegis.R;
 import com.beemdevelopment.aegis.ThemeMap;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.helpers.ThemeHelper;
 import com.mikepenz.aboutlibraries.LibsBuilder;
 import com.mikepenz.aboutlibraries.ui.LibsActivity;
@@ -30,6 +31,13 @@ public class LicensesActivity extends LibsActivity {
         themeHelper.setTheme(ThemeMap.DEFAULT);
 
         super.onCreate(savedInstanceState);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        android.view.View decor = getWindow().getDecorView();
+        decor.post(() -> FocusHelper.applyToTree(decor));
     }
 
     @EarlyEntryPoint

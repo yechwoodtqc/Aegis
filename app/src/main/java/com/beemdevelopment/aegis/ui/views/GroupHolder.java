@@ -7,6 +7,7 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.beemdevelopment.aegis.R;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.vault.VaultGroup;
 
 public class GroupHolder extends RecyclerView.ViewHolder {
@@ -16,6 +17,7 @@ public class GroupHolder extends RecyclerView.ViewHolder {
 
     public GroupHolder(final View view) {
         super(view);
+        FocusHelper.applyToTree(view);
         _slotName = view.findViewById(R.id.text_group_name);
         _buttonEdit = view.findViewById(R.id.button_edit);
         _buttonDelete = view.findViewById(R.id.button_delete);

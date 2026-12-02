@@ -26,22 +26,26 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:isScrollContainer="true"
+            android:focusable="false"
+            android:focusableInTouchMode="false"
+            android:descendantFocusability="afterDescendants"
             app:layout_behavior="@string/appbar_scrolling_view_behavior">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:descendantFocusability="beforeDescendants"
-                android:focusableInTouchMode="true">
+                android:descendantFocusability="afterDescendants"
+                android:focusable="false"
+                android:focusableInTouchMode="false">
 
                 <RelativeLayout
                     android:layout_width="match_parent"
-                    android:layout_height="250dp">
+                    android:layout_height="88dp">
 
                     <com.google.android.material.imageview.ShapeableImageView
                         android:id="@+id/profile_drawable"
-                        android:layout_width="100dp"
-                        android:layout_height="100dp"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
                         android:layout_centerHorizontal="true"
                         android:layout_centerVertical="true"
                         app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Aegis.ImageView.Circle" />
@@ -54,7 +58,7 @@
                         android:visibility="invisible"
                         app:krop_aspectX="1"
                         app:krop_aspectY="1"
-                        app:krop_offset="70dp"
+                        app:krop_offset="42dp"
                         app:krop_overlayColor="#aadddddd">
 
                         <ImageView
@@ -62,7 +66,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="bottom|end"
-                            android:layout_margin="15dp"
+                            android:layout_margin="6dp"
                             android:src="@drawable/ic_outline_check_24"
                             app:tint="?attr/colorOnSurface" />
 
@@ -292,6 +296,7 @@
                             android:layout_gravity="center_vertical"/>
 
                         <LinearLayout
+                            android:id="@+id/layout_type_algo_fields"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -327,6 +332,7 @@
                         </LinearLayout>
                     </LinearLayout>
                     <LinearLayout
+                        android:id="@+id/layout_period_digits"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"

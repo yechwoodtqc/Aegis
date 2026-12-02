@@ -1,8 +1,10 @@
 package com.beemdevelopment.aegis.ui.fragments.preferences;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,10 +15,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission;
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult;
 import androidx.annotation.ArrayRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 import androidx.preference.Preference;
@@ -70,6 +74,9 @@ public class ImportExportPreferencesFragment extends PreferencesFragment {
     private DatabaseImporter.Definition _importerDef;
     private Vault.EntryFilter _exportFilter;
 
+    private final ActivityResultLauncher<String> storagePermissionResultLauncher =
+            registerForActivityResult(new RequestPermission(), granted -> launchImportPicker());
+
     private final ActivityResultLauncher<Intent> importSelectResultLauncher =
             registerForActivityResult(new StartActivityForResult(), activityResult -> {
                 Intent data = activityResult.getData();
@@ -107,9 +114,21 @@ public class ImportExportPreferencesFragment extends PreferencesFragment {
             Dialogs.showImportersDialog(requireContext(), false, definition -> {
                 _importerDef = definition;
 
-                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                intent.setType("*/*");
-                _vaultManager.fireIntentLauncher(this, intent, importSelectResultLauncher);
+                // ACTION_OPEN_DOCUMENT supplies a stable SAF content URI and,
+                // where supported, a persistable read grant. ACTION_GET_CONTENT
+                // grants are provider-dependent and can expire before the import
+                // worker opens the selected backup on older Android versions.
+                // Android 6-12 may need legacy shared-storage read access for
+                // document providers that expose files through external storage.
+                // SAF still grants access to the selected document independently.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                        && Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2
+                        && ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_EXTERNAL_STORAGE)
+                        != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    storagePermissionResultLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE);
+                } else {
+                    launchImportPicker();
+                }
             });
             return true;
         });
@@ -141,10 +160,33 @@ public class ImportExportPreferencesFragment extends PreferencesFragment {
         outState.putSerializable("importerDef", _importerDef);
     }
 
+    private void launchImportPicker() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("*/*")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        _vaultManager.fireIntentLauncher(this, intent, importSelectResultLauncher);
+    }
+
     private void onImportSelectResult(int resultCode, Intent data) {
-        Uri uri = data.getData();
-        if (resultCode != Activity.RESULT_OK || uri == null) {
+        if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
             return;
+        }
+        Uri uri = data.getData();
+
+        // Retain the selected document's read grant when the provider offers
+        // one. The import runs asynchronously, so relying only on a transient
+        // picker grant can produce FileNotFoundException on Android 6.
+        int grantedFlags = data.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION;
+        if (grantedFlags != 0
+                && (data.getFlags() & Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) != 0) {
+            try {
+                requireContext().getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (SecurityException ignored) {
+                // Some document providers expose only a transient grant. The
+                // current result grant is still valid for this immediate read.
+            }
         }
 
         ImportFileTask.Params params = new ImportFileTask.Params(uri, "import", null);

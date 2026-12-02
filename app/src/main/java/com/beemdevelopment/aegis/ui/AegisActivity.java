@@ -22,6 +22,7 @@ import com.beemdevelopment.aegis.R;
 import com.beemdevelopment.aegis.ThemeMap;
 import com.beemdevelopment.aegis.database.AuditLogRepository;
 import com.beemdevelopment.aegis.helpers.ThemeHelper;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 import com.beemdevelopment.aegis.icons.IconPackManager;
 import com.beemdevelopment.aegis.vault.VaultManager;
 import com.beemdevelopment.aegis.vault.VaultRepositoryException;
@@ -89,6 +90,10 @@ public abstract class AegisActivity extends AppCompatActivity implements VaultMa
     protected void onResume() {
         super.onResume();
         _vaultManager.setBlockAutoLock(false);
+        View content = findViewById(android.R.id.content);
+        if (content != null) {
+            content.post(() -> FocusHelper.applyToTree(content));
+        }
     }
 
     @SuppressLint("SoonBlockedPrivateApi")
@@ -167,6 +172,47 @@ public abstract class AegisActivity extends AppCompatActivity implements VaultMa
     public void onSupportActionModeStarted(@NonNull ActionMode mode) {
         super.onSupportActionModeStarted(mode);
         _statusGuardHack.apply(View.VISIBLE);
+        // Action-mode toolbar buttons (shown after long-pressing a code) are
+        // ordinary clickable views; make them part of the hardware focus tree.
+        View decor = getWindow().getDecorView();
+        // ActionMode's contextual toolbar can finish attaching its menu
+        // children after onSupportActionModeStarted. Apply after both layout
+        // passes and place focus on its first real action, not the toolbar
+        // container, so long-press actions are immediately reachable by D-pad.
+        decor.post(() -> decor.post(() -> {
+            FocusHelper.applyToTree(decor);
+            View actionModeBar = decor.findViewById(androidx.appcompat.R.id.action_mode_bar);
+            if (actionModeBar instanceof ViewGroup) {
+                ViewGroup bar = (ViewGroup) actionModeBar;
+                bar.setFocusable(false);
+                bar.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+                View firstAction = findFirstClickableChild(bar);
+                if (firstAction != null) {
+                    if (firstAction.getId() == View.NO_ID) {
+                        firstAction.setId(View.generateViewId());
+                    }
+                    firstAction.requestFocus();
+                }
+            }
+        }));
+    }
+
+    private View findFirstClickableChild(View root) {
+        if (!(root instanceof ViewGroup)) {
+            return root.isShown() && root.isClickable() ? root : null;
+        }
+        ViewGroup group = (ViewGroup) root;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (!child.isShown()) {
+                continue;
+            }
+            View action = findFirstClickableChild(child);
+            if (action != null) {
+                return action;
+            }
+        }
+        return null;
     }
 
     @Override

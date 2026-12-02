@@ -177,13 +177,26 @@ public class BackupsPreferencesFragment extends PreferencesFragment {
     }
 
     private void onSelectBackupsLocationResult(int resultCode, Intent data) {
-        Uri uri = data.getData();
-        if (resultCode != Activity.RESULT_OK || uri == null) {
+        if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
             return;
         }
+        Uri uri = data.getData();
 
-        int flags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
-        requireContext().getContentResolver().takePersistableUriPermission(data.getData(), flags);
+        int requiredFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+        int grantedFlags = data.getFlags() & requiredFlags;
+        boolean persistable = (data.getFlags() & Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) != 0;
+        if (!persistable || grantedFlags != requiredFlags) {
+            Dialogs.showErrorDialog(requireContext(), R.string.backup_error,
+                    new SecurityException("The selected location did not grant persistent read and write access."));
+            return;
+        }
+        try {
+            requireContext().getContentResolver().takePersistableUriPermission(uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        } catch (SecurityException e) {
+            Dialogs.showErrorDialog(requireContext(), R.string.backup_error, e);
+            return;
+        }
 
         _prefs.setBackupsLocation(uri);
         _prefs.setIsBackupsEnabled(true);
@@ -256,6 +269,9 @@ public class BackupsPreferencesFragment extends PreferencesFragment {
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("application/json")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
                 .putExtra(Intent.EXTRA_TITLE, VaultBackupManager.FILENAME_SINGLE);
         _vaultManager.fireIntentLauncher(this, intent, backupsResultLauncher);
     }

@@ -1,5 +1,7 @@
 package com.beemdevelopment.aegis.ui.views;
 
+import com.google.android.material.color.MaterialColors;
+
 import android.animation.AnimatorSet;
 import android.animation.ArgbEvaluator;
 import android.animation.ObjectAnimator;
@@ -40,7 +42,6 @@ import com.beemdevelopment.aegis.ui.glide.GlideHelper;
 import com.beemdevelopment.aegis.vault.VaultEntry;
 import com.bumptech.glide.Glide;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.color.MaterialColors;
 
 public class EntryHolder extends RecyclerView.ViewHolder {
     private static final float DEFAULT_ALPHA = 1.0f;
@@ -84,6 +85,8 @@ public class EntryHolder extends RecyclerView.ViewHolder {
         super(view);
 
         _view = (MaterialCardView) view;
+        // FocusHelper owns the only visible focus indicator. Do not add the
+        // older card stroke as a second outline around the same focused item.
         _profileName = view.findViewById(R.id.profile_account_name);
         _profileCode = view.findViewById(R.id.profile_code);
         _nextProfileCode = view.findViewById(R.id.next_profile_code);

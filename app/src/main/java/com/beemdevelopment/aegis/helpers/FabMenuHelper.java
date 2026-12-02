@@ -20,7 +20,7 @@ public class FabMenuHelper {
     private final static long ANIMATION_DURATION = 300L;
     private final static long ANIMATION_ACTION_DELAY = 50L;
     private final View _scrim;
-    private final View _menuItemsContainer;
+    private final ViewGroup _menuItemsContainer;
     private final FloatingActionButton _mainFab;
     private final List<View> _actions;
     private Consumer<Boolean> _stateListener;
@@ -37,7 +37,24 @@ public class FabMenuHelper {
         _mainFab = fab;
         _actions = new ArrayList<>(actions.keySet());
 
+        // The menu is a vertical stack. Define the D-pad route explicitly so
+        // focus cannot escape to the vault list behind the popup.
+        _menuItemsContainer.setFocusable(false);
+        _menuItemsContainer.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        for (int i = 0; i < _actions.size(); i++) {
+            View action = _actions.get(i);
+            if (i > 0) {
+                action.setNextFocusUpId(_actions.get(i - 1).getId());
+            }
+            if (i < _actions.size() - 1) {
+                action.setNextFocusDownId(_actions.get(i + 1).getId());
+            }
+        }
+
         for (View action : _actions) {
+            action.setFocusable(true);
+            action.setFocusableInTouchMode(false);
+            action.setClickable(true);
             action.setVisibility(View.GONE);
             action.setAlpha(0f);
             action.setScaleX(0f);
@@ -93,8 +110,21 @@ public class FabMenuHelper {
             animateActionIn(_actions.get(i), delay);
             delay += ANIMATION_ACTION_DELAY;
         }
+        // These controls were hidden when the activity's initial focus pass
+        // ran. Apply the single shared outline now that they are visible.
+        FocusHelper.applyToTree(_menuItemsContainer);
 
         animateFabIconForward(_mainFab);
+
+        // Put initial focus on the action users most commonly need: adding a code manually.
+        if (!_actions.isEmpty()) {
+            View addCodeAction = _actions.get(_actions.size() - 1);
+            addCodeAction.post(() -> {
+                if (_isOpen && addCodeAction.getVisibility() == View.VISIBLE) {
+                    addCodeAction.requestFocus();
+                }
+            });
+        }
 
         if (_stateListener != null) {
             _stateListener.accept(true);
@@ -127,6 +157,8 @@ public class FabMenuHelper {
                 _menuItemsContainer.setVisibility(View.GONE);
             }
         }, ANIMATION_DURATION);
+
+        _mainFab.post(_mainFab::requestFocus);
 
         if (_stateListener != null) {
             _stateListener.accept(false);
@@ -185,6 +217,10 @@ public class FabMenuHelper {
             .setStartDelay(delay)
             .withEndAction(() -> action.setVisibility(View.GONE))
             .start();
+    }
+
+    private static int dp(View view, int value) {
+        return Math.round(value * view.getResources().getDisplayMetrics().density);
     }
 
     public boolean isOpen() {

@@ -46,6 +46,7 @@ import com.beemdevelopment.aegis.GroupPlaceholderType;
 import com.beemdevelopment.aegis.Preferences;
 import com.beemdevelopment.aegis.R;
 import com.beemdevelopment.aegis.SortCategory;
+import com.beemdevelopment.aegis.ViewMode;
 import com.beemdevelopment.aegis.helpers.BitmapHelper;
 import com.beemdevelopment.aegis.helpers.DropdownHelper;
 import com.beemdevelopment.aegis.helpers.FabMenuHelper;
@@ -228,7 +229,11 @@ public class MainActivity extends AegisActivity implements EntryListView.Listene
         _entryListView.setPauseFocused(_prefs.isPauseFocusedEnabled());
         _entryListView.setTapToReveal(_prefs.isTapToRevealEnabled());
         _entryListView.setTapToRevealTime(_prefs.getTapToRevealTime());
-        _entryListView.setViewMode(_prefs.getCurrentViewMode());
+        // The Exalt LTE has a narrow QVGA display. Prefer the legible, space-efficient
+        // small entry cards on narrow devices instead of the oversized phone layout.
+        ViewMode entryViewMode = getResources().getConfiguration().screenWidthDp <= 320
+                ? ViewMode.SMALL : _prefs.getCurrentViewMode();
+        _entryListView.setViewMode(entryViewMode);
         _entryListView.setSortCategory(_prefs.getCurrentSortCategory(), false);
         _entryListView.setCopyBehavior(_prefs.getCopyBehavior());
         _entryListView.setSearchBehaviorMask(_prefs.getSearchBehaviorMask());
@@ -443,7 +448,58 @@ public class MainActivity extends AegisActivity implements EntryListView.Listene
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         _isDPadPressed = isDPadKey(keyCode);
+
+        // The LG Exalt has a physical numeric keypad. Allow its number keys to
+        // activate the corresponding visible-order vault entry without requiring touch.
+        if (_loaded && event.getRepeatCount() == 0 && !hasTextInputFocus()
+                && _actionMode == null && (_fabMenuHelper == null || !_fabMenuHelper.isOpen())) {
+            int entryIndex = keyCodeToEntryIndex(keyCode);
+            if (entryIndex >= 0 && _entryListView.activateEntryAtIndex(entryIndex)) {
+                return true;
+            }
+        }
         return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    public boolean onKeyUp(int keyCode, KeyEvent event) {
+        if (isDPadKey(keyCode)) {
+            _isDPadPressed = false;
+        }
+        return super.onKeyUp(keyCode, event);
+    }
+
+    private boolean hasTextInputFocus() {
+        View focused = getCurrentFocus();
+        return focused instanceof android.widget.EditText
+                || focused instanceof AutoCompleteTextView
+                || (_searchView != null && !_searchView.isIconified() && _searchView.hasFocus());
+    }
+
+    private static int keyCodeToEntryIndex(int keyCode) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_0:
+            case KeyEvent.KEYCODE_NUMPAD_0: return 9;
+            case KeyEvent.KEYCODE_1:
+            case KeyEvent.KEYCODE_NUMPAD_1: return 0;
+            case KeyEvent.KEYCODE_2:
+            case KeyEvent.KEYCODE_NUMPAD_2: return 1;
+            case KeyEvent.KEYCODE_3:
+            case KeyEvent.KEYCODE_NUMPAD_3: return 2;
+            case KeyEvent.KEYCODE_4:
+            case KeyEvent.KEYCODE_NUMPAD_4: return 3;
+            case KeyEvent.KEYCODE_5:
+            case KeyEvent.KEYCODE_NUMPAD_5: return 4;
+            case KeyEvent.KEYCODE_6:
+            case KeyEvent.KEYCODE_NUMPAD_6: return 5;
+            case KeyEvent.KEYCODE_7:
+            case KeyEvent.KEYCODE_NUMPAD_7: return 6;
+            case KeyEvent.KEYCODE_8:
+            case KeyEvent.KEYCODE_NUMPAD_8: return 7;
+            case KeyEvent.KEYCODE_9:
+            case KeyEvent.KEYCODE_NUMPAD_9: return 8;
+            default: return -1;
+        }
     }
 
     private static boolean isDPadKey(int keyCode) {

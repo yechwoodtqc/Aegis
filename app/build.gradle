@@ -15,17 +15,19 @@ def getCmdOutput = { cmd ->
 def getGitHash = { -> return getCmdOutput(["git", "rev-parse", "--short", "HEAD"]) }
 def getGitBranch = { -> return getCmdOutput(["git", "rev-parse", "--abbrev-ref", "HEAD"]) }
 
-def packageName = "com.beemdevelopment.aegis"
-def fileProviderAuthority = "${packageName}.fileprovider"
-def fileProviderAuthorityDebug = "${packageName}.debug.fileprovider"
+// Keep the source namespace unchanged so existing Java/Kotlin package declarations and R references remain valid.
+def namespaceName = "com.beemdevelopment.aegis"
+def applicationIdName = "com.lge.aegis"
+def fileProviderAuthority = "${applicationIdName}.fileprovider"
+def fileProviderAuthorityDebug = "${applicationIdName}.debug.fileprovider"
 
 android {
     compileSdk 36
 
-    namespace packageName
+    namespace namespaceName
 
     defaultConfig {
-        applicationId "${packageName}"
+        applicationId applicationIdName
         minSdkVersion 23
         targetSdkVersion 36
         versionCode 82

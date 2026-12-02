@@ -7,6 +7,7 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.beemdevelopment.aegis.R;
+import com.beemdevelopment.aegis.helpers.FocusHelper;
 
 public class IconCategoryHolder extends RecyclerView.ViewHolder {
     private final TextView _textView;
@@ -14,6 +15,7 @@ public class IconCategoryHolder extends RecyclerView.ViewHolder {
 
     public IconCategoryHolder(final View view) {
         super(view);
+        FocusHelper.applyToTree(view);
         _textView = view.findViewById(R.id.icon_category);
         _imgView = view.findViewById(R.id.icon_category_indicator);
     }
