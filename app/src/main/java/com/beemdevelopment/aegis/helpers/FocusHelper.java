@@ -4,7 +4,6 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,13 +24,37 @@ public final class FocusHelper {
         if (root == null) {
             return;
         }
-        applyToView(root);
         if (root instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) root;
+            // Structural containers must not steal focus from their individual
+            // buttons, fields, and selectable rows.
+            if (hasActionableDescendant(group)) {
+                group.setFocusable(false);
+                group.setFocusableInTouchMode(false);
+            }
+            applyToView(root);
             for (int i = 0; i < group.getChildCount(); i++) {
                 applyToTree(group.getChildAt(i));
             }
+        } else {
+            applyToView(root);
         }
+    }
+
+    private static boolean hasActionableDescendant(ViewGroup group) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child.getVisibility() != View.VISIBLE) {
+                continue;
+            }
+            if (child.isClickable() || child.isLongClickable() || child instanceof EditText) {
+                return true;
+            }
+            if (child instanceof ViewGroup && hasActionableDescendant((ViewGroup) child)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void applyToView(View view) {
@@ -73,12 +96,10 @@ public final class FocusHelper {
         focusOverlay.addState(FOCUSED_STATE, inset(outline, inset));
         focusOverlay.addState(new int[0], inset(empty, inset));
 
-        Drawable existingForeground = view.getForeground();
-        if (existingForeground != null) {
-            view.setForeground(new LayerDrawable(new Drawable[]{existingForeground, focusOverlay}));
-        } else {
-            view.setForeground(focusOverlay);
-        }
+        // Replace the old focused foreground rather than stacking a second
+        // outline over the platform/theme focus treatment. Ripple backgrounds
+        // remain intact.
+        view.setForeground(focusOverlay);
         view.setTag(com.beemdevelopment.aegis.R.id.aegis_focus_overlay_applied, Boolean.TRUE);
     }
 
