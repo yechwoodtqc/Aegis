@@ -28,11 +28,11 @@ public final class FocusHelper {
             ViewGroup group = (ViewGroup) root;
             // Structural containers must not steal focus from their individual
             // buttons, fields, and selectable rows.
+            applyToView(root);
             if (hasActionableDescendant(group)) {
                 group.setFocusable(false);
                 group.setFocusableInTouchMode(false);
             }
-            applyToView(root);
             for (int i = 0; i < group.getChildCount(); i++) {
                 applyToTree(group.getChildAt(i));
             }
