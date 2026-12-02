@@ -161,7 +161,7 @@ public class ImportExportPreferencesFragment extends PreferencesFragment {
         if (grantedFlags != 0
                 && (data.getFlags() & Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) != 0) {
             try {
-                requireContext().getContentResolver().takePersistableUriPermission(uri, grantedFlags);
+                requireContext().getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
             } catch (SecurityException ignored) {
                 // Some document providers expose only a transient grant. The
                 // current result grant is still valid for this immediate read.
