@@ -26,6 +26,9 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:isScrollContainer="true"
+            android:focusable="false"
+            android:focusableInTouchMode="false"
+            android:descendantFocusability="afterDescendants"
             app:layout_behavior="@string/appbar_scrolling_view_behavior">
             <LinearLayout
                 android:layout_width="match_parent"
@@ -293,6 +296,7 @@
                             android:layout_gravity="center_vertical"/>
 
                         <LinearLayout
+                            android:id="@+id/layout_type_algo_fields"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -328,6 +332,7 @@
                         </LinearLayout>
                     </LinearLayout>
                     <LinearLayout
+                        android:id="@+id/layout_period_digits"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
