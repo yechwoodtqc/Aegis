@@ -1,8 +1,10 @@
 package com.beemdevelopment.aegis.ui.fragments.preferences;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,10 +15,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission;
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult;
 import androidx.annotation.ArrayRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 import androidx.preference.Preference;
@@ -70,6 +74,9 @@ public class ImportExportPreferencesFragment extends PreferencesFragment {
     private DatabaseImporter.Definition _importerDef;
     private Vault.EntryFilter _exportFilter;
 
+    private final ActivityResultLauncher<Boolean> storagePermissionResultLauncher =
+            registerForActivityResult(new RequestPermission(), granted -> launchImportPicker());
+
     private final ActivityResultLauncher<Intent> importSelectResultLauncher =
             registerForActivityResult(new StartActivityForResult(), activityResult -> {
                 Intent data = activityResult.getData();
@@ -111,12 +118,17 @@ public class ImportExportPreferencesFragment extends PreferencesFragment {
                 // where supported, a persistable read grant. ACTION_GET_CONTENT
                 // grants are provider-dependent and can expire before the import
                 // worker opens the selected backup on older Android versions.
-                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                        .addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType("*/*")
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                _vaultManager.fireIntentLauncher(this, intent, importSelectResultLauncher);
+                // Android 6-12 may need legacy shared-storage read access for
+                // document providers that expose files through external storage.
+                // SAF still grants access to the selected document independently.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                        && Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2
+                        && ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_EXTERNAL_STORAGE)
+                        != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    storagePermissionResultLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE);
+                } else {
+                    launchImportPicker();
+                }
             });
             return true;
         });
@@ -146,6 +158,15 @@ public class ImportExportPreferencesFragment extends PreferencesFragment {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putSerializable("importerDef", _importerDef);
+    }
+
+    private void launchImportPicker() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("*/*")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        _vaultManager.fireIntentLauncher(this, intent, importSelectResultLauncher);
     }
 
     private void onImportSelectResult(int resultCode, Intent data) {
