@@ -107,8 +107,15 @@ public class ImportExportPreferencesFragment extends PreferencesFragment {
             Dialogs.showImportersDialog(requireContext(), false, definition -> {
                 _importerDef = definition;
 
-                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                intent.setType("*/*");
+                // ACTION_OPEN_DOCUMENT supplies a stable SAF content URI and,
+                // where supported, a persistable read grant. ACTION_GET_CONTENT
+                // grants are provider-dependent and can expire before the import
+                // worker opens the selected backup on older Android versions.
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("*/*")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
                 _vaultManager.fireIntentLauncher(this, intent, importSelectResultLauncher);
             });
             return true;
@@ -142,9 +149,23 @@ public class ImportExportPreferencesFragment extends PreferencesFragment {
     }
 
     private void onImportSelectResult(int resultCode, Intent data) {
-        Uri uri = data.getData();
-        if (resultCode != Activity.RESULT_OK || uri == null) {
+        if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
             return;
+        }
+        Uri uri = data.getData();
+
+        // Retain the selected document's read grant when the provider offers
+        // one. The import runs asynchronously, so relying only on a transient
+        // picker grant can produce FileNotFoundException on Android 6.
+        int grantedFlags = data.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION;
+        if (grantedFlags != 0
+                && (data.getFlags() & Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) != 0) {
+            try {
+                requireContext().getContentResolver().takePersistableUriPermission(uri, grantedFlags);
+            } catch (SecurityException ignored) {
+                // Some document providers expose only a transient grant. The
+                // current result grant is still valid for this immediate read.
+            }
         }
 
         ImportFileTask.Params params = new ImportFileTask.Params(uri, "import", null);
