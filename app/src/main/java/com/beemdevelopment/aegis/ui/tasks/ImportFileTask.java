@@ -43,7 +43,7 @@ public class ImportFileTask extends ProgressDialogTask<ImportFileTask.Params, Im
             }
 
             return new Result(uri, tempFile);
-        } catch (IOException e) {
+        } catch (IOException | SecurityException e) {
             e.printStackTrace();
             return new Result(uri, e);
         }
