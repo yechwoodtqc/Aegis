@@ -191,7 +191,8 @@ public class BackupsPreferencesFragment extends PreferencesFragment {
             return;
         }
         try {
-            requireContext().getContentResolver().takePersistableUriPermission(uri, grantedFlags);
+            requireContext().getContentResolver().takePersistableUriPermission(uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         } catch (SecurityException e) {
             Dialogs.showErrorDialog(requireContext(), R.string.backup_error, e);
             return;
