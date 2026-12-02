@@ -10,9 +10,6 @@ import android.widget.ImageView;
 
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.color.MaterialColors;
-import com.beemdevelopment.aegis.R;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,15 +55,6 @@ public class FabMenuHelper {
             action.setFocusable(true);
             action.setFocusableInTouchMode(false);
             action.setClickable(true);
-            action.setOnFocusChangeListener((view, hasFocus) -> {
-                if (view instanceof MaterialCardView) {
-                    MaterialCardView card = (MaterialCardView) view;
-                    card.setStrokeWidth(hasFocus ? dp(view, 3) : 0);
-                    if (hasFocus) {
-                        card.setStrokeColor(MaterialColors.getColor(view, R.attr.colorPrimaryAlternative));
-                    }
-                }
-            });
             action.setVisibility(View.GONE);
             action.setAlpha(0f);
             action.setScaleX(0f);
@@ -122,6 +110,9 @@ public class FabMenuHelper {
             animateActionIn(_actions.get(i), delay);
             delay += ANIMATION_ACTION_DELAY;
         }
+        // These controls were hidden when the activity's initial focus pass
+        // ran. Apply the single shared outline now that they are visible.
+        FocusHelper.applyToTree(_menuItemsContainer);
 
         animateFabIconForward(_mainFab);
 
