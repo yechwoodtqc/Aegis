@@ -177,8 +177,42 @@ public abstract class AegisActivity extends AppCompatActivity implements VaultMa
         View decor = getWindow().getDecorView();
         // ActionMode's contextual toolbar can finish attaching its menu
         // children after onSupportActionModeStarted. Apply after both layout
-        // passes so every overflow/action item becomes D-pad reachable.
-        decor.post(() -> decor.post(() -> FocusHelper.applyToTree(decor)));
+        // passes and place focus on its first real action, not the toolbar
+        // container, so long-press actions are immediately reachable by D-pad.
+        decor.post(() -> decor.post(() -> {
+            FocusHelper.applyToTree(decor);
+            View actionModeBar = decor.findViewById(androidx.appcompat.R.id.action_mode_bar);
+            if (actionModeBar instanceof ViewGroup) {
+                ViewGroup bar = (ViewGroup) actionModeBar;
+                bar.setFocusable(false);
+                bar.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+                View firstAction = findFirstClickableChild(bar);
+                if (firstAction != null) {
+                    if (firstAction.getId() == View.NO_ID) {
+                        firstAction.setId(View.generateViewId());
+                    }
+                    firstAction.requestFocus();
+                }
+            }
+        }));
+    }
+
+    private View findFirstClickableChild(View root) {
+        if (!(root instanceof ViewGroup)) {
+            return root.isShown() && root.isClickable() ? root : null;
+        }
+        ViewGroup group = (ViewGroup) root;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (!child.isShown()) {
+                continue;
+            }
+            View action = findFirstClickableChild(child);
+            if (action != null) {
+                return action;
+            }
+        }
+        return null;
     }
 
     @Override
