@@ -74,7 +74,7 @@ public class ImportExportPreferencesFragment extends PreferencesFragment {
     private DatabaseImporter.Definition _importerDef;
     private Vault.EntryFilter _exportFilter;
 
-    private final ActivityResultLauncher<Boolean> storagePermissionResultLauncher =
+    private final ActivityResultLauncher<String> storagePermissionResultLauncher =
             registerForActivityResult(new RequestPermission(), granted -> launchImportPicker());
 
     private final ActivityResultLauncher<Intent> importSelectResultLauncher =
