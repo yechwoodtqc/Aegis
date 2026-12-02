@@ -529,6 +529,9 @@ public class EditEntryActivity extends AegisActivity {
         }
         if (periodDigits != null) {
             periodDigits.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams rowParams = (LinearLayout.LayoutParams) periodDigits.getLayoutParams();
+            rowParams.setMargins(0, rowParams.topMargin, rowParams.rightMargin, rowParams.bottomMargin);
+            periodDigits.setLayoutParams(rowParams);
             periodDigits.setPadding(0, 0, 0, 0);
             for (int i = 0; i < periodDigits.getChildCount(); i++) {
                 View child = periodDigits.getChildAt(i);
